@@ -65,3 +65,20 @@ class Document(BaseModel):
     sections: list[Section] = Field(default_factory=list)
     tables: list[Table] = Field(default_factory=list)
     metadata: DocumentMetadata
+
+class Chunk(BaseModel):
+    """
+    A single retrievable unit of text, produced by splitting a Document's
+    sections (or tables) into appropriately-sized pieces. This is what
+    actually gets embedded and stored in ChromaDB, and what gets cited
+    when answering a question.
+    """
+    id: str
+    document_id: str          # links back to the parent Document
+    filename: str
+    document_type: DocumentType
+    text: str
+    heading: Optional[str] = None
+    page_number: Optional[int] = None
+    sheet_name: Optional[str] = None
+    chunk_index: int          # position of this chunk within its document, for ordering

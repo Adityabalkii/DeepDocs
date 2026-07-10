@@ -18,6 +18,7 @@ class Settings(BaseSettings):
 
     gemini_api_key: str
     model_name: str = "gemini-2.5-flash"
+    chroma_persist_dir: str = "chroma_data"
 
     model_config = SettingsConfigDict(
         env_file=_ENV_FILE,
