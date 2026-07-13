@@ -72,3 +72,15 @@ class StorageService:
         corpus in memory to rank against.
         """
         return self._collection.get(include=["documents", "metadatas"])
+    
+    def get_chunks_by_document_id(self, document_id: str) -> dict:
+        """
+        Retrieve all chunks belonging to a specific document, identified
+        by document_id. Used for whole-document tasks like summarization
+        and comparison, where we need complete document content rather
+        than a relevance-ranked subset.
+        """
+        return self._collection.get(
+            where={"document_id": document_id},
+            include=["documents", "metadatas"],
+        )
