@@ -64,3 +64,11 @@ class StorageService:
             query_embeddings=[query_embedding],
             n_results=n_results,
         )
+    def get_all_chunks(self) -> dict:
+        """
+        Retrieve every chunk currently stored, including their text and
+        metadata. Used by BM25Service to build its keyword search index,
+        since BM25 (unlike ChromaDB's vector index) needs the full text
+        corpus in memory to rank against.
+        """
+        return self._collection.get(include=["documents", "metadatas"])
