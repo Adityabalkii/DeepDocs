@@ -1,26 +1,49 @@
 import { useEffect, useState } from 'react'
 import { listDocuments } from './api/documents'
+import UploadPanel from './components/UploadPanel'
 
 function App() {
-  const [status, setStatus] = useState('Connecting to backend...')
+  const [documents, setDocuments] = useState([])
+
+  function refreshDocuments() {
+    listDocuments()
+      .then((data) => setDocuments(data.documents))
+      .catch((error) => console.error('Failed to load documents:', error))
+  }
 
   useEffect(() => {
-    listDocuments()
-      .then((data) => {
-        setStatus(`Connected! Documents in storage: ${data.documents.length}`)
-      })
-      .catch((error) => {
-        setStatus(`Connection failed: ${error.message}`)
-      })
+    refreshDocuments()
   }, [])
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-      <div className="text-center">
-        <h1 className="text-3xl font-bold text-gray-800 mb-4">
+    <div className="min-h-screen bg-gray-50 py-10 px-4">
+      <div className="max-w-2xl mx-auto space-y-6">
+        <h1 className="text-3xl font-bold text-gray-800 text-center">
           AI Document Intelligence Agent
         </h1>
-        <p className="text-lg text-gray-600">{status}</p>
+
+        <UploadPanel onUploadSuccess={refreshDocuments} />
+
+        <div className="bg-white rounded-lg shadow p-6">
+          <h2 className="text-xl font-semibold text-gray-800 mb-4">
+            Documents ({documents.length})
+          </h2>
+          {documents.length === 0 ? (
+            <p className="text-gray-500 text-sm">No documents uploaded yet.</p>
+          ) : (
+            <ul className="space-y-2">
+              {documents.map((doc) => (
+                <li
+                  key={doc.document_id}
+                  className="text-sm text-gray-700 border-b border-gray-100 pb-2 last:border-0"
+                >
+                  <span className="font-medium">{doc.filename}</span>
+                  <span className="text-gray-400 ml-2">({doc.document_type})</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
     </div>
   )
