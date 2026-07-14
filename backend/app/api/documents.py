@@ -51,11 +51,21 @@ async def upload_document(
 
     try:
         document = _document_router.route(saved_path)
-        # The parser set filename from the on-disk UUID-based path (needed
-        # to avoid collisions during storage) — restore the real, original
-        # filename the user uploaded, so it's what gets shown/cited later.
+        # The parser derived filename/title/table names from the on-disk
+        # UUID-based path (needed to avoid filename collisions during
+        # storage) — restore the real, original filename everywhere it
+        # was used, so it's what gets shown/cited to the user, not the
+        # internal storage UUID.
+        original_stem = Path(file.filename).stem
         document.filename = file.filename
         document.metadata.filename = file.filename
+        if document.title == saved_path.stem:
+            document.title = original_stem
+        for table in document.tables:
+            if table.name == saved_path.stem:
+                table.name = original_stem
+
+        chunks = state.chunker.chunk_document(document)
 
         chunks = state.chunker.chunk_document(document)
         vectors = state.embedder.embed_chunks(chunks)

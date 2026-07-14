@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { listDocuments } from './api/documents'
 import UploadPanel from './components/UploadPanel'
+import QAPanel from './components/QAPanel'
 
 function App() {
   const [documents, setDocuments] = useState([])
@@ -23,6 +24,8 @@ function App() {
         </h1>
 
         <UploadPanel onUploadSuccess={refreshDocuments} />
+
+        <QAPanel />
 
         <div className="bg-white rounded-lg shadow p-6">
           <h2 className="text-xl font-semibold text-gray-800 mb-4">
