@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react'
 import { listDocuments } from './api/documents'
 import UploadPanel from './components/UploadPanel'
 import QAPanel from './components/QAPanel'
+import ActionsPanel from './components/ActionsPanel'
 
 function App() {
   const [documents, setDocuments] = useState([])
+  const [selectedIds, setSelectedIds] = useState([])
 
   function refreshDocuments() {
     listDocuments()
@@ -15,6 +17,14 @@ function App() {
   useEffect(() => {
     refreshDocuments()
   }, [])
+
+  function toggleSelected(documentId) {
+    setSelectedIds((prev) =>
+      prev.includes(documentId)
+        ? prev.filter((id) => id !== documentId)
+        : [...prev, documentId]
+    )
+  }
 
   return (
     <div className="min-h-screen bg-gray-50 py-10 px-4">
@@ -38,15 +48,23 @@ function App() {
               {documents.map((doc) => (
                 <li
                   key={doc.document_id}
-                  className="text-sm text-gray-700 border-b border-gray-100 pb-2 last:border-0"
+                  className="flex items-center gap-3 text-sm text-gray-700 border-b border-gray-100 pb-2 last:border-0"
                 >
+                  <input
+                    type="checkbox"
+                    checked={selectedIds.includes(doc.document_id)}
+                    onChange={() => toggleSelected(doc.document_id)}
+                    className="cursor-pointer"
+                  />
                   <span className="font-medium">{doc.filename}</span>
-                  <span className="text-gray-400 ml-2">({doc.document_type})</span>
+                  <span className="text-gray-400">({doc.document_type})</span>
                 </li>
               ))}
             </ul>
           )}
         </div>
+
+        <ActionsPanel selectedIds={selectedIds} />
       </div>
     </div>
   )
