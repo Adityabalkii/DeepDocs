@@ -3,6 +3,15 @@ from rank_bm25 import BM25Okapi
 from app.services.storage_service import StorageService
 
 
+def _tokenize(text: str) -> list[str]:
+    """
+    Simple whitespace + lowercase tokenizer. BM25 works on discrete tokens,
+    not raw strings — this keeps matching case-insensitive and consistent
+    between indexing and querying.
+    """
+    return text.lower().split()
+
+
 # A small, standard set of English stopwords — common words that carry
 # little search-relevance signal on their own. Filtering these out before
 # BM25 indexing prevents grammatically-common words (which can get
@@ -60,6 +69,15 @@ class BM25Service:
 
         tokenized_corpus = [_tokenize(text) for text in self._chunk_texts]
         self._bm25 = BM25Okapi(tokenized_corpus)
+
+    def refresh(self, storage: StorageService) -> None:
+        """
+        Rebuild the BM25 index from the current contents of storage.
+        Must be called after new documents are ingested, since BM25's
+        index (unlike ChromaDB's) is built once in memory and doesn't
+        automatically see newly added chunks.
+        """
+        self._build_index(storage)
 
     def query(self, query_text: str, n_results: int = 5) -> list[dict]:
         """
