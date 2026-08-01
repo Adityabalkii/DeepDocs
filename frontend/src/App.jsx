@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import ProtectedRoute from './components/ProtectedRoute'
+import Logo from './components/Logo'
 import LandingPage from './LandingPage'
 import SignupPage from './SignupPage'
 import LoginPage from './LoginPage'
@@ -13,22 +14,34 @@ function NavBar() {
   const { isAuthenticated, logout } = useAuth()
 
   return (
-    <nav className="bg-gray-800 text-white p-4 flex gap-4 text-sm items-center">
-      <Link to="/">Landing</Link>
-      {isAuthenticated ? (
-        <>
-          <Link to="/upload">Upload</Link>
-          <Link to="/qa">Q&A</Link>
-          <Link to="/summarize">Summarize</Link>
-          <Link to="/compare">Compare</Link>
-          <button onClick={logout} className="ml-auto">Logout</button>
-        </>
-      ) : (
-        <>
-          <Link to="/signup">Signup</Link>
-          <Link to="/login">Login</Link>
-        </>
-      )}
+    <nav className="glass-card mx-4 mt-4 px-6 py-3 flex items-center gap-6 text-sm text-white">
+      <Link to="/"><Logo /></Link>
+      <div className="flex items-center gap-5 ml-4 flex-1">
+        {isAuthenticated ? (
+          <>
+            <Link to="/upload" className="hover:text-deep-200 transition-colors">Upload</Link>
+            <Link to="/qa" className="hover:text-deep-200 transition-colors">Q&A</Link>
+            <Link to="/summarize" className="hover:text-deep-200 transition-colors">Summarize</Link>
+            <Link to="/compare" className="hover:text-deep-200 transition-colors">Compare</Link>
+            <button
+              onClick={logout}
+              className="ml-auto bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg transition-colors"
+            >
+              Logout
+            </button>
+          </>
+        ) : (
+          <>
+            <Link to="/signup" className="hover:text-deep-200 transition-colors">Signup</Link>
+            <Link
+              to="/login"
+              className="ml-auto bg-deep-400 hover:bg-deep-300 px-4 py-1.5 rounded-lg transition-colors font-medium"
+            >
+              Login
+            </Link>
+          </>
+        )}
+      </div>
     </nav>
   )
 }

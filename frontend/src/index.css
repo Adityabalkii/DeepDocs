@@ -1,1 +1,26 @@
 @import "tailwindcss";
+
+@theme {
+  --color-deep-950: #1e1b3a;
+  --color-deep-900: #2a2456;
+  --color-deep-800: #3d3374;
+  --color-deep-700: #4f4194;
+  --color-deep-600: #6952b3;
+  --color-deep-500: #8b6dd6;
+  --color-deep-400: #a78bfa;
+  --color-deep-300: #c4b5fd;
+  --color-deep-100: #ede9fe;
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-white/10 backdrop-blur-lg border border-white/20 rounded-2xl shadow-xl;
+  }
+  .glass-panel {
+    @apply bg-white/95 backdrop-blur rounded-2xl shadow-lg border border-white/40;
+  }
+}
+
+body {
+  @apply bg-gradient-to-br from-deep-950 via-deep-800 to-deep-600 min-h-screen text-gray-900;
+}
