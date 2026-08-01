@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 
+from app.services.auth_service import AuthService
 from app.services.bm25_service import BM25Service
 from app.services.chunking_service import ChunkingService
 from app.services.comparison_service import ComparisonService
@@ -30,6 +31,7 @@ class AppState:
     qa: QAService
     summarizer: SummarizationService
     comparator: ComparisonService
+    auth: AuthService
 
 
 def build_app_state() -> AppState:
@@ -49,6 +51,7 @@ def build_app_state() -> AppState:
     qa = QAService(hybrid_retrieval, context_builder, llm)
     summarizer = SummarizationService(storage, llm)
     comparator = ComparisonService(storage, llm)
+    auth = AuthService()
 
     return AppState(
         storage=storage,
@@ -61,4 +64,5 @@ def build_app_state() -> AppState:
         qa=qa,
         summarizer=summarizer,
         comparator=comparator,
+        auth=auth,
     )

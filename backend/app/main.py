@@ -1,9 +1,11 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
-from app.core.app_state import AppState, build_app_state
+from app.core.app_state import build_app_state
 from app.core.config import settings
+from app.core.database import init_db
 
 
 @asynccontextmanager
@@ -14,6 +16,7 @@ async def lifespan(app: FastAPI):
     connecting to ChromaDB, etc.) exactly once, and attach them to
     app.state so every request can access the same instances.
     """
+    init_db()
     print("Starting up: initializing services (this may take a moment)...")
     app.state.services = build_app_state()
     print("Startup complete.")
@@ -30,30 +33,17 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-from fastapi.middleware.cors import CORSMiddleware
-
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],  # Vite's default dev server address
+    allow_origins=["http://localhost:5173"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
+from app.api import auth, compare, documents, qa, summarize  # noqa: E402
 
-def get_app_state(request: Request) -> AppState:
-    """
-    FastAPI dependency: retrieves the shared AppState for the current
-    request. Route handlers use this via Depends(get_app_state) to
-    access services without creating new instances themselves.
-    """
-    return request.app.state.services
-
-
-# Imported here, after get_app_state is defined, since these modules
-# import get_app_state from this module.
-from app.api import compare, documents, qa, summarize  # noqa: E402
-
+app.include_router(auth.router)
 app.include_router(documents.router)
 app.include_router(qa.router)
 app.include_router(summarize.router)

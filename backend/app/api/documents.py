@@ -3,10 +3,10 @@ import uuid
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, UploadFile
-
+from app.api.auth import get_current_user_id
 from app.core.app_state import AppState
 from app.core.config import settings
-from app.main import get_app_state
+from app.core.dependencies import get_app_state
 from app.parsers.document_router import DocumentRouter, UnsupportedFileTypeError
 
 router = APIRouter(prefix="/documents", tags=["documents"])
@@ -26,6 +26,7 @@ SUPPORTED_EXTENSIONS = {".pdf", ".docx", ".xlsx", ".csv"}
 async def upload_document(
     file: UploadFile,
     state: AppState = Depends(get_app_state),
+    user_id: str = Depends(get_current_user_id),
 ):
     """
     Upload a document, run it through the full ingestion pipeline
@@ -85,7 +86,10 @@ async def upload_document(
     }
 
 @router.get("")
-async def list_documents(state: AppState = Depends(get_app_state)):
+async def list_documents(
+    state: AppState = Depends(get_app_state),
+    user_id: str = Depends(get_current_user_id),
+):
     """
     List all uploaded documents, one entry per unique document_id
     (not per chunk), showing filename and document type.

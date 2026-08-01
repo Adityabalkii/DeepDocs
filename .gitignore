@@ -4,6 +4,7 @@ __pycache__/
 .env
 chroma_data/
 uploads/
+deepdocs.db
 node_modules/
 dist/
 *.log

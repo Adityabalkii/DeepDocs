@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from app.core.app_state import AppState
-from app.main import get_app_state
+from app.core.dependencies import get_app_state
 from app.services.llm_service import LLMServiceError
 
 router = APIRouter(prefix="/documents", tags=["documents"])
