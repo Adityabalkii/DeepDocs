@@ -34,3 +34,13 @@ export async function compareDocuments(documentIds) {
   })
   return response.data
 }
+
+export async function signup(email, password) {
+  const response = await apiClient.post('/auth/signup', { email, password })
+  return response.data
+}
+
+export async function login(email, password) {
+  const response = await apiClient.post('/auth/login', { email, password })
+  return response.data
+}
