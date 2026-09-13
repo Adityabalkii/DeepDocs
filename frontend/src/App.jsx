@@ -9,6 +9,8 @@ import UploadPage from './UploadPage'
 import QAPage from './QAPage'
 import SummarizePage from './SummarizePage'
 import ComparePage from './ComparePage'
+import QuizPage from './QuizPage'
+import MindmapPage from './MindmapPage'
 
 function NavBar() {
   const { isAuthenticated, logout } = useAuth()
@@ -23,6 +25,8 @@ function NavBar() {
             <Link to="/qa" className="hover:text-deep-200 transition-colors">Q&A</Link>
             <Link to="/summarize" className="hover:text-deep-200 transition-colors">Summarize</Link>
             <Link to="/compare" className="hover:text-deep-200 transition-colors">Compare</Link>
+            <Link to="/quiz" className="hover:text-deep-200 transition-colors">Quiz</Link>
+            <Link to="/mindmap" className="hover:text-deep-200 transition-colors">Mind Map</Link>
             <button
               onClick={logout}
               className="ml-auto bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg transition-colors"
@@ -59,6 +63,8 @@ function App() {
           <Route path="/qa" element={<ProtectedRoute><QAPage /></ProtectedRoute>} />
           <Route path="/summarize" element={<ProtectedRoute><SummarizePage /></ProtectedRoute>} />
           <Route path="/compare" element={<ProtectedRoute><ComparePage /></ProtectedRoute>} />
+          <Route path="/quiz" element={<ProtectedRoute><QuizPage /></ProtectedRoute>} />
+          <Route path="/mindmap" element={<ProtectedRoute><MindmapPage /></ProtectedRoute>} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

@@ -10,12 +10,6 @@ from app.core.database import init_db
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """
-    Runs once when the server starts, and once when it shuts down.
-    We build all our shared services here (loading the embedding model,
-    connecting to ChromaDB, etc.) exactly once, and attach them to
-    app.state so every request can access the same instances.
-    """
     init_db()
     print("Starting up: initializing services (this may take a moment)...")
     app.state.services = build_app_state()
@@ -41,18 +35,18 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-from app.api import auth, compare, documents, qa, summarize  # noqa: E402
+from app.api import auth, compare, documents, mindmap, qa, quiz, summarize  # noqa: E402
 
 app.include_router(auth.router)
 app.include_router(documents.router)
 app.include_router(qa.router)
 app.include_router(summarize.router)
 app.include_router(compare.router)
-
+app.include_router(quiz.router)
+app.include_router(mindmap.router)
 
 @app.get("/health")
 def health_check():
-    """Simple health-check endpoint — confirms the server is running."""
     return {
         "status": "ok",
         "model_configured": settings.model_name,

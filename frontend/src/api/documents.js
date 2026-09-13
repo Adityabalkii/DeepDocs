@@ -23,8 +23,12 @@ export async function askQuestion(question, nResults = 5) {
   return response.data
 }
 
-export async function summarizeDocument(documentId) {
-  const response = await apiClient.post(`/documents/${documentId}/summarize`)
+export async function summarizeDocument(documentId, mode = 'tldr') {
+  const response = await apiClient.post(
+    `/documents/${documentId}/summarize`,
+    null,
+    { params: { mode } }
+  )
   return response.data
 }
 
@@ -42,5 +46,15 @@ export async function signup(email, password) {
 
 export async function login(email, password) {
   const response = await apiClient.post('/auth/login', { email, password })
+  return response.data
+}
+
+export async function getQuiz(documentId) {
+  const response = await apiClient.get(`/documents/${documentId}/quiz`)
+  return response.data
+}
+
+export async function getMindmap(documentId) {
+  const response = await apiClient.get(`/documents/${documentId}/mindmap`)
   return response.data
 }

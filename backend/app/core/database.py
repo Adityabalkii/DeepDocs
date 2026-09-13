@@ -11,10 +11,11 @@ _DB_PATH = _PROJECT_ROOT / "deepdocs.db"
 
 def init_db() -> None:
     """
-    Create the users table if it doesn't already exist. Safe to call
-    every time the app starts — it won't wipe existing data.
+    Create all tables if they don't already exist. Safe to call every
+    time the app starts — it won't wipe existing data.
     """
     conn = sqlite3.connect(_DB_PATH)
+
     conn.execute(
         """
         CREATE TABLE IF NOT EXISTS users (
@@ -25,6 +26,46 @@ def init_db() -> None:
         )
         """
     )
+
+    # Cache table for generated AI outputs tied to a specific document.
+    # (document_id, mode) is the composite primary key — one cached
+    # result per document per summary mode. Reused by future features
+    # (quiz, mind map) via their own mode values or a separate table,
+    # per how each feature is scoped.
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS summaries (
+            document_id TEXT NOT NULL,
+            mode TEXT NOT NULL,
+            content TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            PRIMARY KEY (document_id, mode)
+        )
+        """
+    )
+
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS quizzes (
+            document_id TEXT PRIMARY KEY,
+            content TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        )
+        """
+    )
+
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS mindmaps (
+            document_id TEXT PRIMARY KEY,
+            content TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        )
+        """
+    )
+
+    
+
     conn.commit()
     conn.close()
 
