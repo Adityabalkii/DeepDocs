@@ -16,6 +16,22 @@ Question: {question}
 
 Answer:"""
 
+DOUBT_MODE_PROMPT_TEMPLATE = """You are a patient tutor helping a confused student understand their document. Using ONLY the information in the sources below, answer the student's question with a simpler, more scaffolded explanation than you normally would — break it into small steps, avoid jargon where possible, and explain any necessary jargon simply if you must use it. Do not use any outside knowledge beyond the sources.
+
+If the sources do not contain enough information to answer the question, say so clearly instead of guessing.
+
+When you use information from a source, refer to it by its source number (e.g., "According to Source 1...").
+
+After your explanation, end with ONE short follow-up question checking whether the student understood, or offering to give an example (e.g. "Does that make sense, or would an example help?").
+
+--- SOURCES ---
+{context}
+--- END SOURCES ---
+
+Question: {question}
+
+Answer:"""
+
 
 class QAService:
     """
@@ -34,7 +50,7 @@ class QAService:
         self._context_builder = context_builder
         self._llm = llm
 
-    def answer_question(self, question: str, n_results: int = 5) -> dict:
+    def answer_question(self, question: str, n_results: int = 5, doubt_mode: bool = False) -> dict:
         """
         Answer a question using retrieval-augmented generation.
 
@@ -53,7 +69,8 @@ class QAService:
 
         context = self._context_builder.build_context(retrieved_chunks)
 
-        prompt = QA_PROMPT_TEMPLATE.format(context=context, question=question)
+        template = DOUBT_MODE_PROMPT_TEMPLATE if doubt_mode else QA_PROMPT_TEMPLATE
+        prompt = template.format(context=context, question=question)
 
         answer = self._llm.generate(prompt)
 

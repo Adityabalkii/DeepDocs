@@ -7,7 +7,7 @@ function QAPanel() {
   const [answer, setAnswer] = useState('')
   const [sources, setSources] = useState([])
   const [errorMessage, setErrorMessage] = useState('')
-
+  const [doubtMode, setDoubtMode] = useState(false)
   async function handleAsk() {
     if (!question.trim()) return
 
@@ -15,7 +15,7 @@ function QAPanel() {
     setErrorMessage('')
 
     try {
-      const result = await askQuestion(question)
+      const result = await askQuestion(question, 5, doubtMode)
       setAnswer(result.answer)
       setSources(result.sources)
       setStatus('success')
@@ -35,7 +35,19 @@ function QAPanel() {
   return (
     <div className="bg-white rounded-lg shadow p-6">
       <h2 className="text-xl font-semibold text-gray-800 mb-4">Ask a Question</h2>
+      
 
+            <label className="flex items-center gap-2 mb-3 text-sm text-gray-600 cursor-pointer w-fit">
+        <input
+          type="checkbox"
+          checked={doubtMode}
+          onChange={(e) => setDoubtMode(e.target.checked)}
+          className="cursor-pointer accent-deep-600"
+        />
+        I'm confused — explain it simply
+      </label>
+
+      
       <div className="flex gap-3">
         <input
           type="text"

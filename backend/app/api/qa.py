@@ -11,6 +11,7 @@ router = APIRouter(prefix="/qa", tags=["qa"])
 class AskRequest(BaseModel):
     question: str
     n_results: int = 5
+    doubt_mode: bool = False
 
 
 @router.post("/ask")
@@ -24,7 +25,9 @@ async def ask_question(
     with source citations.
     """
     try:
-        result = state.qa.answer_question(request.question, n_results=request.n_results)
+                result = state.qa.answer_question(
+        request.question, n_results=request.n_results, doubt_mode=request.doubt_mode
+        )
     except LLMServiceError as e:
         raise HTTPException(status_code=503, detail=f"AI service temporarily unavailable: {e}")
 

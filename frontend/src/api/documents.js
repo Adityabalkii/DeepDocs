@@ -15,10 +15,11 @@ export async function listDocuments() {
   return response.data
 }
 
-export async function askQuestion(question, nResults = 5) {
+export async function askQuestion(question, nResults = 5, doubtMode = false) {
   const response = await apiClient.post('/qa/ask', {
     question,
     n_results: nResults,
+    doubt_mode: doubtMode,
   })
   return response.data
 }
