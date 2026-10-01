@@ -3,69 +3,59 @@ import { useNavigate, Link } from 'react-router-dom'
 import { Bot } from 'lucide-react'
 import { signup } from './api/documents'
 import { useAuth } from './context/AuthContext'
+import Input from './components/ui/Input'
+import Button from './components/ui/Button'
 
 function SignupPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
   const { login: setLoggedIn } = useAuth()
   const navigate = useNavigate()
 
-  async function handleSubmit(event) {
-    event.preventDefault()
+  async function handleSubmit(e) {
+    e.preventDefault()
     setError('')
+    setLoading(true)
     try {
       const result = await signup(email, password)
       setLoggedIn(result.token)
       navigate('/upload')
     } catch (err) {
       setError(err.response?.data?.detail || 'Signup failed.')
+    } finally {
+      setLoading(false)
     }
   }
 
   return (
-    <div className="min-h-[calc(100vh-88px)] flex items-center justify-center px-4">
-      <form onSubmit={handleSubmit} className="glass-panel p-8 w-full max-w-sm space-y-4">
-        <div className="flex flex-col items-center gap-2 mb-2">
-          <div className="bg-gradient-to-br from-deep-400 to-deep-600 p-3 rounded-2xl shadow-lg">
-            <Bot className="w-6 h-6 text-white" />
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+      <form onSubmit={handleSubmit} className="card p-8 w-full max-w-sm">
+        <div className="flex flex-col items-center gap-3 mb-6">
+          <div className="bg-accent-600 p-2.5 rounded-xl"><Bot className="w-6 h-6 text-white" /></div>
+          <div className="text-center">
+            <h1 className="text-xl font-bold text-gray-900">Create your account</h1>
+            <p className="text-sm text-gray-500 mt-1">Start studying smarter, for free</p>
           </div>
-          <h1 className="text-xl font-bold text-center">Create your DeepDocs account</h1>
         </div>
 
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-          className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-deep-400"
-        />
-        <input
-          type="password"
-          placeholder="Password (min 8 characters)"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-          minLength={8}
-          className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-deep-400"
-        />
+        <div className="space-y-3">
+          <Input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <Input type="password" placeholder="Password (min 8 characters)" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} />
+        </div>
 
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-red-600 mt-3">{error}</p>}
 
-        <button
-          type="submit"
-          className="w-full bg-gradient-to-br from-deep-500 to-deep-700 text-white py-2.5 rounded-lg font-medium hover:opacity-90 transition-opacity"
-        >
-          Sign Up
-        </button>
+        <Button type="submit" disabled={loading} className="w-full mt-5">
+          {loading ? 'Creating account...' : 'Sign Up'}
+        </Button>
 
-        <p className="text-sm text-center text-gray-500">
-          Already have an account? <Link to="/login" className="text-deep-600 font-medium">Log in</Link>
+        <p className="text-sm text-center text-gray-500 mt-4">
+          Already have an account? <Link to="/login" className="text-accent-600 font-medium">Log in</Link>
         </p>
       </form>
     </div>
   )
 }
-
 export default SignupPage

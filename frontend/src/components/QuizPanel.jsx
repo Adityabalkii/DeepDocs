@@ -1,37 +1,30 @@
 import { useEffect, useState } from 'react'
+import { Loader2 } from 'lucide-react'
 import { listDocuments, getQuiz } from '../api/documents'
+import { Select } from './ui/Input'
+import Button from './ui/Button'
 
 function MCQItem({ mcq, index }) {
   const [selected, setSelected] = useState(null)
-
   return (
-    <div className="mb-4 p-4 bg-white/70 rounded-lg">
-      <p className="font-medium text-sm text-gray-800 mb-2">
-        {index + 1}. {mcq.question}
-      </p>
-      <div className="space-y-1">
+    <div className="mb-3 p-4 bg-gray-50 rounded-lg">
+      <p className="font-medium text-sm text-gray-800 mb-3">{index + 1}. {mcq.question}</p>
+      <div className="space-y-1.5">
         {mcq.options.map((opt, i) => {
-          const isSelected = selected === i
           const isCorrect = i === mcq.correct_index
-          let style = 'border-gray-200 hover:bg-gray-50'
+          let style = 'border-gray-200 bg-white hover:bg-gray-50'
           if (selected !== null) {
             if (isCorrect) style = 'border-green-400 bg-green-50'
-            else if (isSelected) style = 'border-red-400 bg-red-50'
+            else if (selected === i) style = 'border-red-400 bg-red-50'
           }
           return (
-            <button
-              key={i}
-              onClick={() => selected === null && setSelected(i)}
-              className={`w-full text-left text-sm px-3 py-2 rounded border ${style} transition-colors`}
-            >
+            <button key={i} onClick={() => selected === null && setSelected(i)}
+              className={`w-full text-left text-sm px-3 py-2 rounded-lg border transition-colors ${style}`}>
               {opt}
             </button>
           )
         })}
       </div>
-      {selected !== null && (
-        <p className="text-xs text-gray-500 mt-1">Source: page {mcq.source_page}</p>
-      )}
     </div>
   )
 }
@@ -39,15 +32,11 @@ function MCQItem({ mcq, index }) {
 function Flashcard({ card }) {
   const [flipped, setFlipped] = useState(false)
   return (
-    <div
-      onClick={() => setFlipped(!flipped)}
-      className="bg-white/70 rounded-lg p-4 cursor-pointer min-h-[100px] flex items-center justify-center text-center"
-    >
+    <div onClick={() => setFlipped(!flipped)}
+      className="bg-gray-50 hover:bg-gray-100 rounded-lg p-4 cursor-pointer min-h-[110px] flex items-center justify-center text-center transition-colors">
       <div>
         <p className="text-sm text-gray-800">{flipped ? card.back : card.front}</p>
-        <p className="text-xs text-gray-400 mt-2">
-          {flipped ? `Source: page ${card.source_page}` : 'Click to flip'}
-        </p>
+        <p className="text-xs text-gray-400 mt-2">{flipped ? `p.${card.source_page}` : 'Click to flip'}</p>
       </div>
     </div>
   )
@@ -60,17 +49,10 @@ function QuizPanel() {
   const [quiz, setQuiz] = useState(null)
   const [error, setError] = useState('')
 
-  useEffect(() => {
-    listDocuments().then((data) => setDocuments(data.documents)).catch(console.error)
-  }, [])
-
-  useEffect(() => {
-    setQuiz(null)
-    setStatus('idle')
-  }, [selectedId])
+  useEffect(() => { listDocuments().then((d) => setDocuments(d.documents)).catch(console.error) }, [])
+  useEffect(() => { setQuiz(null); setStatus('idle') }, [selectedId])
 
   async function handleGenerate() {
-    if (!selectedId) return
     setStatus('loading')
     setError('')
     try {
@@ -84,52 +66,39 @@ function QuizPanel() {
   }
 
   return (
-    <div className="glass-panel p-6">
-      <h2 className="text-xl font-semibold text-gray-800 mb-4">Quiz & Flashcards</h2>
+    <div className="max-w-3xl mx-auto px-8 py-10 space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-gray-900">Quiz &amp; Flashcards</h1>
+        <p className="text-sm text-gray-500 mt-1">Test yourself, generated once per document.</p>
+      </div>
 
       {documents.length === 0 ? (
-        <p className="text-gray-500 text-sm">No documents uploaded yet.</p>
+        <div className="card p-10 text-center text-sm text-gray-400">Upload a document first.</div>
       ) : (
-        <div className="space-y-3">
-          <select
-            value={selectedId}
-            onChange={(e) => setSelectedId(e.target.value)}
-            className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-deep-400"
-          >
+        <div className="card p-6">
+          <Select value={selectedId} onChange={(e) => setSelectedId(e.target.value)} className="mb-4">
             <option value="">Choose a document...</option>
-            {documents.map((doc) => (
-              <option key={doc.document_id} value={doc.document_id}>{doc.filename}</option>
-            ))}
-          </select>
-
+            {documents.map((d) => <option key={d.document_id} value={d.document_id}>{d.filename}</option>)}
+          </Select>
           {!quiz && (
-            <button
-              onClick={handleGenerate}
-              disabled={!selectedId || status === 'loading'}
-              className="bg-gradient-to-br from-deep-500 to-deep-700 text-white px-4 py-2.5 rounded-lg font-medium disabled:opacity-40 hover:opacity-90 transition-opacity"
-            >
-              {status === 'loading' ? 'Generating...' : 'Generate Quiz'}
-            </button>
+            <Button onClick={handleGenerate} disabled={!selectedId || status === 'loading'}>
+              {status === 'loading' ? <span className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Generating...</span> : 'Generate Quiz'}
+            </Button>
           )}
+          {status === 'error' && <p className="text-sm text-red-600 mt-2">{error}</p>}
         </div>
       )}
 
-      {status === 'error' && <p className="mt-3 text-sm text-red-600">Error: {error}</p>}
-
       {quiz && (
-        <div className="mt-6 space-y-6">
-          <div>
-            <h3 className="text-sm font-semibold text-gray-600 mb-2">Quiz</h3>
-            {quiz.mcqs.map((mcq, i) => (
-              <MCQItem key={i} mcq={mcq} index={i} />
-            ))}
+        <div className="space-y-6">
+          <div className="card p-6">
+            <h2 className="text-sm font-semibold text-gray-700 mb-3 uppercase tracking-wide">Quiz</h2>
+            {quiz.mcqs.map((m, i) => <MCQItem key={i} mcq={m} index={i} />)}
           </div>
-          <div>
-            <h3 className="text-sm font-semibold text-gray-600 mb-2">Flashcards</h3>
+          <div className="card p-6">
+            <h2 className="text-sm font-semibold text-gray-700 mb-3 uppercase tracking-wide">Flashcards</h2>
             <div className="grid grid-cols-2 gap-3">
-              {quiz.flashcards.map((card, i) => (
-                <Flashcard key={i} card={card} />
-              ))}
+              {quiz.flashcards.map((c, i) => <Flashcard key={i} card={c} />)}
             </div>
           </div>
         </div>
@@ -137,5 +106,4 @@ function QuizPanel() {
     </div>
   )
 }
-
 export default QuizPanel

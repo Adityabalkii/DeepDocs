@@ -1,5 +1,10 @@
 import { useEffect, useState } from 'react'
+import { Loader2 } from 'lucide-react'
 import { listDocuments, compareDocuments } from '../api/documents'
+
+const BUTTON_STYLE = { backgroundColor: '#4f46e5', color: '#ffffff' }
+const BUTTON_CLASS =
+  'px-5 py-2.5 rounded-lg font-medium text-sm hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed'
 
 function ComparePanel() {
   const [documents, setDocuments] = useState([])
@@ -16,7 +21,9 @@ function ComparePanel() {
 
   function toggleSelected(documentId) {
     setSelectedIds((prev) =>
-      prev.includes(documentId) ? prev.filter((id) => id !== documentId) : [...prev, documentId]
+      prev.includes(documentId)
+        ? prev.filter((id) => id !== documentId)
+        : [...prev, documentId]
     )
   }
 
@@ -35,48 +42,67 @@ function ComparePanel() {
   }
 
   return (
-    <div className="glass-panel p-6">
-      <h2 className="text-xl font-semibold text-gray-800 mb-4">Compare Documents</h2>
+    <div className="max-w-3xl mx-auto px-8 py-10 space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-gray-900">Compare Documents</h1>
+        <p className="text-sm text-gray-500 mt-1">
+          Select two or more documents to see how they are similar and different.
+        </p>
+      </div>
 
       {documents.length === 0 ? (
-        <p className="text-gray-500 text-sm">No documents uploaded yet.</p>
-      ) : (
-        <div className="space-y-2">
-          {documents.map((doc) => (
-            <label
-              key={doc.document_id}
-              className="flex items-center gap-3 text-sm text-gray-700 border-b border-gray-100 pb-2 last:border-0 cursor-pointer"
-            >
-              <input
-                type="checkbox"
-                checked={selectedIds.includes(doc.document_id)}
-                onChange={() => toggleSelected(doc.document_id)}
-                className="cursor-pointer accent-deep-600"
-              />
-              <span className="font-medium">{doc.filename}</span>
-              <span className="text-gray-400">({doc.document_type})</span>
-            </label>
-          ))}
+        <div className="card p-10 text-center text-sm text-gray-400">
+          Upload a document first.
         </div>
-      )}
+      ) : (
+        <div className="card p-6">
+          <div className="space-y-1 mb-5">
+            {documents.map((doc) => (
+              <label
+                key={doc.document_id}
+                className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-50 cursor-pointer"
+              >
+                <input
+                  type="checkbox"
+                  checked={selectedIds.includes(doc.document_id)}
+                  onChange={() => toggleSelected(doc.document_id)}
+                  className="cursor-pointer"
+                  style={{ accentColor: '#4f46e5' }}
+                />
+                <span className="text-sm font-medium text-gray-800">{doc.filename}</span>
+                <span className="text-xs text-gray-400 ml-auto uppercase tracking-wide">
+                  {doc.document_type}
+                </span>
+              </label>
+            ))}
+          </div>
 
-      <button
-        onClick={handleCompare}
-        disabled={selectedIds.length < 2 || status === 'loading'}
-        className="mt-4 bg-gradient-to-br from-deep-500 to-deep-700 text-white px-4 py-2.5 rounded-lg font-medium disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-90 transition-opacity"
-      >
-        {status === 'loading' ? 'Comparing...' : `Compare (${selectedIds.length} selected)`}
-      </button>
+          <button
+            onClick={handleCompare}
+            disabled={selectedIds.length < 2 || status === 'loading'}
+            className={BUTTON_CLASS}
+            style={BUTTON_STYLE}
+          >
+            {status === 'loading' ? (
+              <span className="flex items-center gap-2">
+                <Loader2 className="w-4 h-4 animate-spin" /> Comparing...
+              </span>
+            ) : (
+              `Compare (${selectedIds.length} selected)`
+            )}
+          </button>
 
-      {selectedIds.length < 2 && (
-        <p className="text-xs text-gray-400 mt-2">Select at least 2 documents to compare.</p>
-      )}
+          {selectedIds.length < 2 && (
+            <p className="text-xs text-gray-400 mt-2">Select at least 2 documents to compare.</p>
+          )}
 
-      {status === 'error' && <p className="mt-3 text-sm text-red-600">Error: {error}</p>}
+          {status === 'error' && <p className="mt-3 text-sm text-red-600">{error}</p>}
 
-      {status === 'success' && (
-        <div className="mt-4 bg-deep-100 rounded-lg p-4">
-          <p className="text-sm text-gray-800 whitespace-pre-wrap">{comparison}</p>
+          {status === 'success' && (
+            <div className="mt-5 rounded-lg p-4" style={{ backgroundColor: '#eef2ff' }}>
+              <p className="text-sm text-gray-800 whitespace-pre-wrap">{comparison}</p>
+            </div>
+          )}
         </div>
       )}
     </div>
