@@ -43,6 +43,3 @@ An AI study assistant. Upload your notes and textbooks (PDF, Word, Excel or CSV)
    ```
 5. Open http://localhost:5173
 
-## Credits
-
-UI redesign by [FRIEND_NAME](https://github.com/FRIEND_USERNAME).
